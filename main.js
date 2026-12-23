@@ -1,8 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-const supabase = createClient(supabaseUrl, supabaseAnonKey)
+const storageKey = 'todo-list.tasks'
 
 const form = document.querySelector('#task-form')
 const input = document.querySelector('#task-input')
@@ -12,19 +8,12 @@ const emptyState = document.querySelector('#empty-state')
 const taskCount = document.querySelector('#task-count')
 const clearBtn = document.querySelector('#clear-completed')
 
-let tasks = []
-
 function setStatus(message, isError = false) {
   statusEl.textContent = message
   statusEl.classList.toggle('error', isError)
-  if (message) {
-    setTimeout(() => {
-      if (statusEl.textContent === message) statusEl.textContent = ''
-    }, 3000)
-  }
 }
 
-function render() {
+function render(tasks) {
   list.innerHTML = ''
   for (const task of tasks) {
     const li = document.createElement('li')
@@ -59,83 +48,52 @@ function render() {
   clearBtn.hidden = done === 0
 }
 
-async function loadTasks() {
-  const { data, error } = await supabase
-    .from('tasks')
-    .select('id, title, completed')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    setStatus('Could not load your tasks. Please refresh.', true)
-    return
+function readTasks() {
+  const tasks = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+  if (!Array.isArray(tasks) || !tasks.every((task) =>
+    task && typeof task.id === 'string' && typeof task.title === 'string' &&
+    typeof task.completed === 'boolean'
+  )) {
+    throw new Error('Invalid saved tasks')
   }
-  tasks = data ?? []
-  render()
+  return tasks
 }
 
-async function addTask(title) {
-  const { data, error } = await supabase
-    .from('tasks')
-    .insert({ title })
-    .select('id, title, completed')
-
-  if (error || !data || data.length === 0) {
-    setStatus('Could not add the task. Please try again.', true)
-    return
+function loadTasks() {
+  try {
+    render(readTasks())
+    setStatus('')
+  } catch {
+    setStatus('Could not load tasks from browser storage.', true)
   }
-  tasks.unshift(data[0])
-  render()
 }
 
-async function toggleTask(id) {
-  const task = tasks.find((t) => t.id === id)
-  if (!task) return
-  const next = !task.completed
-
-  const { error } = await supabase
-    .from('tasks')
-    .update({ completed: next })
-    .eq('id', id)
-
-  if (error) {
-    setStatus('Could not update the task. Please try again.', true)
-    return
+function updateTasks(update) {
+  let tasks
+  try {
+    tasks = update(readTasks())
+    localStorage.setItem(storageKey, JSON.stringify(tasks))
+  } catch {
+    setStatus('Could not save tasks in this browser.', true)
+    return false
   }
-  task.completed = next
-  render()
-}
-
-async function deleteTask(id) {
-  const { error } = await supabase.from('tasks').delete().eq('id', id)
-
-  if (error) {
-    setStatus('Could not delete the task. Please try again.', true)
-    return
-  }
-  tasks = tasks.filter((t) => t.id !== id)
-  render()
-}
-
-async function clearCompleted() {
-  const ids = tasks.filter((t) => t.completed).map((t) => t.id)
-  if (ids.length === 0) return
-
-  const { error } = await supabase.from('tasks').delete().in('id', ids)
-
-  if (error) {
-    setStatus('Could not clear tasks. Please try again.', true)
-    return
-  }
-  tasks = tasks.filter((t) => !ids.includes(t.id))
-  render()
+  render(tasks)
+  setStatus('')
+  return true
 }
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
   const title = input.value.trim()
   if (!title) return
-  input.value = ''
-  addTask(title)
+  const saved = updateTasks((tasks) => [
+    { id: crypto.randomUUID(), title, completed: false },
+    ...tasks,
+  ])
+  if (saved) {
+    input.value = ''
+    input.focus()
+  }
 })
 
 list.addEventListener('click', (e) => {
@@ -143,12 +101,20 @@ list.addEventListener('click', (e) => {
   if (!li) return
   const id = li.dataset.id
   if (e.target.closest('.task-delete')) {
-    deleteTask(id)
+    updateTasks((tasks) => tasks.filter((task) => task.id !== id))
   } else if (e.target.closest('.task-check')) {
-    toggleTask(id)
+    updateTasks((tasks) => tasks.map((task) =>
+      task.id === id ? { ...task, completed: !task.completed } : task
+    ))
   }
 })
 
-clearBtn.addEventListener('click', clearCompleted)
+clearBtn.addEventListener('click', () => {
+  updateTasks((tasks) => tasks.filter((task) => !task.completed))
+})
+
+window.addEventListener('storage', (event) => {
+  if (event.key === storageKey || event.key === null) loadTasks()
+})
 
 loadTasks()
