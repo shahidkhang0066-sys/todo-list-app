@@ -36,9 +36,20 @@ function render(tasks) {
     del.innerHTML =
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 
-    li.append(checkbox, title, del)
-    list.appendChild(li)
+    const edit = document.createElement('button')
+edit.setAttribute('aria-label', 'Edit task')
+edit.textContent = '✏️'
+edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:14px;padding:4px;'
+edit.addEventListener('click', () => {
+  const newTitle = prompt('Edit task:', task.title)
+  if (newTitle !== null && newTitle.trim() !== '') {
+    task.title = newTitle.trim()
+    localStorage.setItem(storageKey, JSON.stringify(tasks))
+    render(tasks)
   }
+})
+
+li.append(checkbox, title, edit, del)
 
   emptyState.hidden = tasks.length > 0
   const done = tasks.filter((t) => t.completed).length
