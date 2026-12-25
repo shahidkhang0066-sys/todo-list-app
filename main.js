@@ -52,10 +52,29 @@ darkStyle.textContent = `
   body.dark-mode .task-delete {
     border-color: #94a3b8 !important;
   }
-  body.dark-mode #clear-completed {
+  body.dark-mode #clear-completed {body.dark-mode #clear-completed {
     color: #38bdf8 !important;
   }
   body.dark-mode .task-item:not(.completed) .task-check {
+    color: transparent !important;
+    background-color: transparent !important;
+  }
+  body.dark-mode .task-item:not(.completed) .task-check svg {
+    opacity: 0 !important;
+    stroke: transparent !important;
+  }
+`
+document.head.appendChild(darkStyle)
+    color: #38bdf8 !important;
+  }
+  body.dark-mode .task-item:not(.completed) .task-check {body.dark-mode .task-item:not(.completed) .task-check {
+  color: transparent !important;
+  background-color: transparent !important;
+}
+body.dark-mode .task-item:not(.completed) .task-check svg {
+  opacity: 0 !important;
+  stroke: transparent !important;
+}
     color: transparent !important;
   }
 `
