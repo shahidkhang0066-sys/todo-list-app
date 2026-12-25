@@ -10,6 +10,7 @@ const taskCount = document.querySelector('#task-count')
 const clearBtn = document.querySelector('#clear-completed')
 
 let currentFilter = 'all'
+let searchQuery = ''
 
 // Dark Mode styles inject karein
 const darkStyle = document.createElement('style')
@@ -33,6 +34,9 @@ darkStyle.textContent = `
     background-color: #334155 !important;
     color: #f8fafc !important;
     border-color: #475569 !important;
+  }
+  body.dark-mode input::placeholder {
+    color: #94a3b8 !important;
   }
   body.dark-mode .task-title,
   body.dark-mode h1,
@@ -82,6 +86,17 @@ themeBtn.addEventListener('click', () => {
   applyTheme(isDark)
 })
 
+// Search box banayein
+const searchInput = document.createElement('input')
+searchInput.type = 'text'
+searchInput.placeholder = 'Search tasks...'
+searchInput.setAttribute('aria-label', 'Search tasks')
+searchInput.style.cssText = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;margin:10px 0 4px 0;box-sizing:border-box;'
+searchInput.addEventListener('input', (e) => {
+  searchQuery = e.target.value
+  loadTasks()
+})
+
 // Filter + Theme bar banayein
 const filterBar = document.createElement('div')
 filterBar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0;'
@@ -111,6 +126,7 @@ filters.forEach((f) => {
 filterBar.appendChild(themeBtn)
 
 if (list && list.parentNode) {
+  list.parentNode.insertBefore(searchInput, list)
   list.parentNode.insertBefore(filterBar, list)
 }
 
@@ -148,8 +164,11 @@ function render(tasks) {
   list.innerHTML = ''
 
   const visibleTasks = tasks.filter((task) => {
-    if (currentFilter === 'active') return !task.completed
-    if (currentFilter === 'completed') return task.completed
+    if (currentFilter === 'active' && task.completed) return false
+    if (currentFilter === 'completed' && !task.completed) return false
+    if (searchQuery.trim() !== '' && !task.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+      return false
+    }
     return true
   })
 
