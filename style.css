@@ -12,3 +12,16 @@ body.dark-mode .task-delete {
 body.dark-mode .task-delete svg {
   stroke: #f8fafc !important;
 }
+/* Dark mode priority badge ko saaf dikhane ke liye */
+body.dark-mode .task-priority {
+  background-color: #facc15 !important;
+  color: #000000 !important;
+  font-weight: 900 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+}
+
+/* Dark mode delete (X) button */
+body.dark-mode .task-delete svg {
+  stroke: #ffffff !important;
+}
