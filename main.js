@@ -8,6 +8,53 @@ const emptyState = document.querySelector('#empty-state')
 const taskCount = document.querySelector('#task-count')
 const clearBtn = document.querySelector('#clear-completed')
 
+let currentFilter = 'all'
+
+// Filter buttons banayein
+const filterBar = document.createElement('div')
+filterBar.style.cssText = 'display:flex;gap:8px;margin:12px 0;'
+
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'active', label: 'Active' },
+  { key: 'completed', label: 'Completed' }
+]
+
+const filterButtons = {}
+
+filters.forEach((f) => {
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.textContent = f.label
+  btn.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#334155;'
+  btn.addEventListener('click', () => {
+    currentFilter = f.key
+    updateFilterStyles()
+    loadTasks()
+  })
+  filterButtons[f.key] = btn
+  filterBar.appendChild(btn)
+})
+
+if (list && list.parentNode) {
+  list.parentNode.insertBefore(filterBar, list)
+}
+
+function updateFilterStyles() {
+  filters.forEach((f) => {
+    const btn = filterButtons[f.key]
+    if (f.key === currentFilter) {
+      btn.style.background = '#0284c7'
+      btn.style.color = '#ffffff'
+      btn.style.borderColor = '#0284c7'
+    } else {
+      btn.style.background = '#ffffff'
+      btn.style.color = '#334155'
+      btn.style.borderColor = '#cbd5e1'
+    }
+  })
+}
+
 function setStatus(message, isError = false) {
   statusEl.textContent = message
   statusEl.classList.toggle('error', isError)
@@ -25,7 +72,14 @@ function readTasks() {
 
 function render(tasks) {
   list.innerHTML = ''
-  for (const task of tasks) {
+
+  const visibleTasks = tasks.filter((task) => {
+    if (currentFilter === 'active') return !task.completed
+    if (currentFilter === 'completed') return task.completed
+    return true
+  })
+
+  for (const task of visibleTasks) {
     const li = document.createElement('li')
     li.className = 'task-item' + (task.completed ? ' completed' : '')
     li.dataset.id = task.id
@@ -59,7 +113,7 @@ function render(tasks) {
     list.appendChild(li)
   }
 
-  emptyState.hidden = tasks.length > 0
+  emptyState.hidden = visibleTasks.length > 0
   const done = tasks.filter((t) => t.completed).length
   taskCount.textContent = tasks.length
     ? `${tasks.length - done} left, ${done} done`
@@ -78,6 +132,8 @@ function loadTasks() {
   const tasks = readTasks()
   render(tasks)
 }
+
+updateFilterStyles()
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
