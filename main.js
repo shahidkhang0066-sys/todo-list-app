@@ -206,7 +206,15 @@ function render(tasks) {
     list.appendChild(li)
   }
 
-  emptyState.hidden = visibleTasks.length > 0
+  if (visibleTasks.length > 0) {
+    emptyState.hidden = true
+  } else {
+    emptyState.hidden = false
+    emptyState.textContent = tasks.length === 0
+      ? 'No tasks yet. Add one above to get started!'
+      : 'No matching tasks found.'
+  }
+
   const done = tasks.filter((t) => t.completed).length
   taskCount.textContent = tasks.length
     ? `${tasks.length - done} left, ${done} done`
