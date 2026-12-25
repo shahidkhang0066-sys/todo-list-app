@@ -45,7 +45,7 @@ darkStyle.textContent = `
     color: #f8fafc !important;
   }
   body.dark-mode p,
-  body.dark-mode span,
+  body.dark-mode span:not(.task-priority),
   body.dark-mode #task-count,
   body.dark-mode #empty-state {
     color: #cbd5e1 !important;
@@ -56,6 +56,10 @@ darkStyle.textContent = `
   body.dark-mode .task-check,
   body.dark-mode .task-delete {
     border-color: #94a3b8 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .task-delete svg {
+    stroke: #f8fafc !important;
   }
   body.dark-mode #clear-completed {
     color: #38bdf8 !important;
@@ -216,14 +220,14 @@ function render(tasks) {
     badge.title = 'Click to change priority'
     const pStyle = getPriorityStyle(task.priority || 'medium')
     badge.textContent = pStyle.label
-    badge.style.cssText = `font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:${pStyle.bg};color:${pStyle.color};cursor:pointer;margin-left:6px;user-select:none;flex-shrink:0;`
+    badge.style.cssText = `font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:${pStyle.bg};color:${pStyle.color};cursor:pointer;margin-left:auto;user-select:none;flex-shrink:0;`
 
     const edit = document.createElement('button')
     edit.type = 'button'
     edit.className = 'task-edit'
     edit.setAttribute('aria-label', 'Edit task')
     edit.textContent = '✏️'
-    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:auto;'
+    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:4px;'
 
     const del = document.createElement('button')
     del.type = 'button'
