@@ -13,6 +13,16 @@ function setStatus(message, isError = false) {
   statusEl.classList.toggle('error', isError)
 }
 
+function readTasks() {
+  try {
+    const raw = localStorage.getItem(storageKey)
+    const parsed = JSON.parse(raw ?? '[]')
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 function render(tasks) {
   list.innerHTML = ''
   for (const task of tasks) {
@@ -21,35 +31,33 @@ function render(tasks) {
     li.dataset.id = task.id
 
     const checkbox = document.createElement('button')
+    checkbox.type = 'button'
     checkbox.className = 'task-check'
-    checkbox.setAttribute('aria-label', task.completed ? 'Mark as not done' : 'Mark as done')
+    checkbox.setAttribute('aria-label', task.completed ? 'Mark as incomplete' : 'Mark as complete')
     checkbox.innerHTML =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
 
     const title = document.createElement('span')
     title.className = 'task-title'
     title.textContent = task.title
 
+    const edit = document.createElement('button')
+    edit.type = 'button'
+    edit.className = 'task-edit'
+    edit.setAttribute('aria-label', 'Edit task')
+    edit.textContent = '✏️'
+    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;'
+
     const del = document.createElement('button')
+    del.type = 'button'
     del.className = 'task-delete'
     del.setAttribute('aria-label', 'Delete task')
     del.innerHTML =
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
 
-    const edit = document.createElement('button')
-edit.setAttribute('aria-label', 'Edit task')
-edit.textContent = '✏️'
-edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:14px;padding:4px;'
-edit.addEventListener('click', () => {
-  const newTitle = prompt('Edit task:', task.title)
-  if (newTitle !== null && newTitle.trim() !== '') {
-    task.title = newTitle.trim()
-    localStorage.setItem(storageKey, JSON.stringify(tasks))
-    render(tasks)
+    li.append(checkbox, title, edit, del)
+    list.appendChild(li)
   }
-})
-
-li.append(checkbox, title, edit, del)
 
   emptyState.hidden = tasks.length > 0
   const done = tasks.filter((t) => t.completed).length
@@ -59,64 +67,57 @@ li.append(checkbox, title, edit, del)
   clearBtn.hidden = done === 0
 }
 
-function readTasks() {
-  const tasks = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-  if (!Array.isArray(tasks) || !tasks.every((task) =>
-    task && typeof task.id === 'string' && typeof task.title === 'string' &&
-    typeof task.completed === 'boolean'
-  )) {
-    throw new Error('Invalid saved tasks')
-  }
-  return tasks
+function updateTasks(updater) {
+  const tasks = readTasks()
+  const next = updater(tasks)
+  localStorage.setItem(storageKey, JSON.stringify(next))
+  render(next)
 }
 
 function loadTasks() {
-  try {
-    render(readTasks())
-    setStatus('')
-  } catch {
-    setStatus('Could not load tasks from browser storage.', true)
-  }
-}
-
-function updateTasks(update) {
-  let tasks
-  try {
-    tasks = update(readTasks())
-    localStorage.setItem(storageKey, JSON.stringify(tasks))
-  } catch {
-    setStatus('Could not save tasks in this browser.', true)
-    return false
-  }
+  const tasks = readTasks()
   render(tasks)
-  setStatus('')
-  return true
 }
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
   const title = input.value.trim()
-  if (!title) return
-  const saved = updateTasks((tasks) => [
-    { id: crypto.randomUUID(), title, completed: false },
-    ...tasks,
-  ])
-  if (saved) {
-    input.value = ''
-    input.focus()
+  if (!title) {
+    setStatus('Please enter a task.', true)
+    return
   }
+  updateTasks((tasks) => [
+    ...tasks,
+    { id: Date.now().toString(), title, completed: false }
+  ])
+  input.value = ''
+  setStatus('')
 })
 
 list.addEventListener('click', (e) => {
   const li = e.target.closest('.task-item')
   if (!li) return
   const id = li.dataset.id
+
   if (e.target.closest('.task-delete')) {
     updateTasks((tasks) => tasks.filter((task) => task.id !== id))
   } else if (e.target.closest('.task-check')) {
-    updateTasks((tasks) => tasks.map((task) =>
-      task.id === id ? { ...task, completed: !task.completed } : task
-    ))
+    updateTasks((tasks) =>
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    )
+  } else if (e.target.closest('.task-edit')) {
+    const tasks = readTasks()
+    const current = tasks.find((task) => task.id === id)
+    const newTitle = prompt('Edit task:', current ? current.title : '')
+    if (newTitle !== null && newTitle.trim() !== '') {
+      updateTasks((list) =>
+        list.map((task) =>
+          task.id === id ? { ...task, title: newTitle.trim() } : task
+        )
+      )
+    }
   }
 })
 
