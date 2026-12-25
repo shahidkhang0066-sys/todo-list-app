@@ -1,4 +1,5 @@
 const storageKey = 'todo-list.tasks'
+const themeKey = 'todo-list.theme'
 
 const form = document.querySelector('#task-form')
 const input = document.querySelector('#task-input')
@@ -10,9 +11,72 @@ const clearBtn = document.querySelector('#clear-completed')
 
 let currentFilter = 'all'
 
-// Filter buttons banayein
+// Dark Mode styles inject karein
+const darkStyle = document.createElement('style')
+darkStyle.textContent = `
+  body.dark-mode {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .container,
+  body.dark-mode main,
+  body.dark-mode .card,
+  body.dark-mode .app,
+  body.dark-mode > div,
+  body.dark-mode section {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode input,
+  body.dark-mode .task-item {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .task-title,
+  body.dark-mode h1,
+  body.dark-mode h2 {
+    color: #f8fafc !important;
+  }
+  body.dark-mode p,
+  body.dark-mode span,
+  body.dark-mode #task-count,
+  body.dark-mode #empty-state {
+    color: #cbd5e1 !important;
+  }
+  body.dark-mode button {
+    color: #f8fafc;
+  }
+  body.dark-mode .task-check,
+  body.dark-mode .task-delete {
+    border-color: #94a3b8 !important;
+  }
+  body.dark-mode #clear-completed {
+    color: #38bdf8 !important;
+  }
+`
+document.head.appendChild(darkStyle)
+
+// Dark Mode toggle button
+const themeBtn = document.createElement('button')
+themeBtn.type = 'button'
+themeBtn.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:14px;margin-left:auto;'
+
+function applyTheme(isDark) {
+  document.body.classList.toggle('dark-mode', isDark)
+  themeBtn.textContent = isDark ? '☀️' : '🌙'
+  localStorage.setItem(themeKey, isDark ? 'dark' : 'light')
+}
+
+themeBtn.addEventListener('click', () => {
+  const isDark = !document.body.classList.contains('dark-mode')
+  applyTheme(isDark)
+})
+
+// Filter + Theme bar banayein
 const filterBar = document.createElement('div')
-filterBar.style.cssText = 'display:flex;gap:8px;margin:12px 0;'
+filterBar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0;'
 
 const filters = [
   { key: 'all', label: 'All' },
@@ -35,6 +99,8 @@ filters.forEach((f) => {
   filterButtons[f.key] = btn
   filterBar.appendChild(btn)
 })
+
+filterBar.appendChild(themeBtn)
 
 if (list && list.parentNode) {
   list.parentNode.insertBefore(filterBar, list)
@@ -134,6 +200,9 @@ function loadTasks() {
 }
 
 updateFilterStyles()
+
+// Saved theme load karein
+applyTheme(localStorage.getItem(themeKey) === 'dark')
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
