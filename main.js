@@ -178,12 +178,12 @@ function readTasks() {
 
 function getPriorityStyle(priority) {
   if (priority === 'high') {
-    return { label: 'High', bg: '#fee2e2', color: '#dc2626' }
+    return { label: 'High', bg: '#dc2626' }
   }
   if (priority === 'low') {
-    return { label: 'Low', bg: '#dcfce7', color: '#16a34a' }
+    return { label: 'Low', bg: '#16a34a' }
   }
-  return { label: 'Med', bg: '#fef3c7', color: '#d97706' }
+  return { label: 'Med', bg: '#d97706' }
 }
 
 function render(tasks) {
@@ -214,20 +214,22 @@ function render(tasks) {
     title.className = 'task-title'
     title.textContent = task.title
 
-    // Priority Badge
+    // Priority Badge (solid color + white bold text)
     const badge = document.createElement('span')
     badge.className = 'task-priority'
     badge.title = 'Click to change priority'
     const pStyle = getPriorityStyle(task.priority || 'medium')
     badge.textContent = pStyle.label
-    badge.style.cssText = `font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:${pStyle.bg};color:${pStyle.color};cursor:pointer;margin-left:auto;user-select:none;flex-shrink:0;`
+    badge.style.cssText = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer;margin-left:auto;user-select:none;flex-shrink:0;'
+    badge.style.setProperty('background-color', pStyle.bg, 'important')
+    badge.style.setProperty('color', '#ffffff', 'important')
 
     const edit = document.createElement('button')
     edit.type = 'button'
     edit.className = 'task-edit'
     edit.setAttribute('aria-label', 'Edit task')
     edit.textContent = '✏️'
-    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:4px;'
+    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:6px;'
 
     const del = document.createElement('button')
     del.type = 'button'
