@@ -55,6 +55,9 @@ darkStyle.textContent = `
   body.dark-mode #clear-completed {
     color: #38bdf8 !important;
   }
+  body.dark-mode .task-item:not(.completed) .task-check {
+    color: transparent !important;
+  }
 `
 document.head.appendChild(darkStyle)
 
