@@ -1,5 +1,5 @@
 import './style.css'
-  
+
 const storageKey = 'todo-list.tasks'
 const themeKey = 'todo-list.theme'
 
@@ -14,7 +14,7 @@ const clearBtn = document.querySelector('#clear-completed')
 let currentFilter = 'all'
 let searchQuery = ''
 
-// Dark Mode styles inject karein
+// Dark Mode + UI Fix styles inject karein
 const darkStyle = document.createElement('style')
 darkStyle.textContent = `
   body.dark-mode {
@@ -51,16 +51,9 @@ darkStyle.textContent = `
   body.dark-mode #empty-state {
     color: #cbd5e1 !important;
   }
-  body.dark-mode button {
-    color: #f8fafc;
-  }
-  body.dark-mode .task-check,
-  body.dark-mode .task-delete {
+  body.dark-mode .task-check {
     border-color: #94a3b8 !important;
     color: #f8fafc !important;
-  }
-  body.dark-mode .task-delete svg {
-    stroke: #f87171 !important;
   }
   body.dark-mode #clear-completed {
     color: #38bdf8 !important;
@@ -76,10 +69,17 @@ darkStyle.textContent = `
   .task-priority {
     color: #ffffff !important;
     opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-block !important;
   }
   .task-delete {
     opacity: 1 !important;
     visibility: visible !important;
+    display: inline-flex !important;
+    color: #ef4444 !important;
+  }
+  .task-delete svg {
+    stroke: #ef4444 !important;
   }
 `
 document.head.appendChild(darkStyle)
@@ -92,9 +92,9 @@ themeBtn.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #c
 function applyTheme(isDark) {
   document.body.classList.toggle('dark-mode', isDark)
   themeBtn.textContent = isDark ? '☀️' : '🌙'
-  themeBtn.style.background = isDark ? '#334155' : '#ffffff'
-  themeBtn.style.borderColor = isDark ? '#475569' : '#cbd5e1'
-  themeBtn.style.color = isDark ? '#f8fafc' : '#334155'
+  themeBtn.style.setProperty('background', isDark ? '#334155' : '#ffffff', 'important')
+  themeBtn.style.setProperty('border-color', isDark ? '#475569' : '#cbd5e1', 'important')
+  themeBtn.style.setProperty('color', isDark ? '#f8fafc' : '#334155', 'important')
   localStorage.setItem(themeKey, isDark ? 'dark' : 'light')
   if (typeof updateFilterStyles === 'function') updateFilterStyles()
 }
@@ -241,10 +241,11 @@ function render(tasks) {
     badge.title = 'Click to change priority'
     const pStyle = getPriorityStyle(task.priority || 'medium')
     badge.textContent = pStyle.label
-    badge.style.cssText = 'display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;margin-left:auto;line-height:1.2;'
+    badge.style.cssText = 'display:inline-block !important;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;margin-left:auto;line-height:1.2;'
     badge.style.setProperty('background-color', pStyle.bg, 'important')
     badge.style.setProperty('color', '#ffffff', 'important')
     badge.style.setProperty('opacity', '1', 'important')
+    badge.style.setProperty('visibility', 'visible', 'important')
 
     const edit = document.createElement('button')
     edit.type = 'button'
@@ -263,7 +264,7 @@ function render(tasks) {
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     `
-    del.style.cssText = 'background:none;border:none;cursor:pointer;padding:4px;margin-left:4px;'
+    del.style.cssText = 'background:none;border:none;cursor:pointer;padding:4px;margin-left:4px;display:inline-flex !important;align-items:center;justify-content:center;'
     del.style.setProperty('color', '#ef4444', 'important')
     del.style.setProperty('opacity', '1', 'important')
     del.style.setProperty('visibility', 'visible', 'important')
