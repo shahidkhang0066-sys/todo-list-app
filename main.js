@@ -1,3 +1,5 @@
+import './style.css'
+  
 const storageKey = 'todo-list.tasks'
 const themeKey = 'todo-list.theme'
 
