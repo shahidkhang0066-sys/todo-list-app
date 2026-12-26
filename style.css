@@ -1,27 +1,244 @@
-/* Dark mode priority badge text fix */
-body.dark-mode .task-priority {
-  color: #0f172a !important;
-  font-weight: 800 !important;
+* {
+  box-sizing: border-box;
 }
 
-/* Dark mode delete button visible */
-body.dark-mode .task-delete {
+body {
+  margin: 0;
+  padding: 24px 16px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+#app,
+.container,
+main {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  color: #0f172a;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+h1 {
+  margin: 0 0 4px 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0 0 18px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+#task-form {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#task-input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-size: 15px;
+  outline: none;
+}
+
+#task-input:focus,
+select:focus,
+input[type="text"]:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+#task-form button,
+#task-form button[type="submit"] {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  background-color: #0ea5e9;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#task-form button:hover {
+  background-color: #0284c7;
+}
+
+select,
+input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  margin-top: 8px;
+  outline: none;
+}
+
+#task-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.task-check {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 50%;
+  border: 2px solid #94a3b8;
+  background-color: transparent;
+  color: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task-item.completed .task-check {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.task-item:not(.completed) .task-check svg {
+  opacity: 0;
+}
+
+.task-title {
+  flex: 1;
+  font-size: 15px;
+  color: inherit;
+  word-break: break-word;
+}
+
+.task-item.completed .task-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.task-edit,
+.task-delete {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#empty-state {
+  color: #64748b;
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+#status {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 8px 0 0 0;
+  min-height: 18px;
+}
+
+#task-count {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+#clear-completed {
+  background: transparent;
+  border: none;
+  color: #0284c7;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  background-color: #0f172a !important;
   color: #f8fafc !important;
 }
 
-body.dark-mode .task-delete svg {
-  stroke: #f8fafc !important;
-}
-/* Dark mode priority badge ko saaf dikhane ke liye */
-body.dark-mode .task-priority {
-  background-color: #facc15 !important;
-  color: #000000 !important;
-  font-weight: 900 !important;
-  padding: 2px 8px !important;
-  border-radius: 999px !important;
+body.dark-mode #app,
+body.dark-mode .container,
+body.dark-mode main,
+body.dark-mode .card,
+body.dark-mode .app,
+body.dark-mode section {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
 }
 
-/* Dark mode delete (X) button */
-body.dark-mode .task-delete svg {
-  stroke: #ffffff !important;
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode .task-title {
+  color: #f8fafc !important;
+}
+
+body.dark-mode p,
+body.dark-mode #task-count,
+body.dark-mode #empty-state {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode #task-input,
+body.dark-mode select,
+body.dark-mode input[type="text"],
+body.dark-mode .task-item {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode #task-count {
+  border-top-color: #334155 !important;
 }
