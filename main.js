@@ -44,7 +44,6 @@ darkStyle.textContent = `
   body.dark-mode h2 {
     color: #f8fafc !important;
   }
-  body.dark-mode p,
   body.dark-mode span:not(.task-priority),
   body.dark-mode #task-count,
   body.dark-mode #empty-state {
@@ -59,7 +58,7 @@ darkStyle.textContent = `
     color: #f8fafc !important;
   }
   body.dark-mode .task-delete svg {
-    stroke: #f8fafc !important;
+    stroke: #f87171 !important;
   }
   body.dark-mode #clear-completed {
     color: #38bdf8 !important;
@@ -72,18 +71,30 @@ darkStyle.textContent = `
     opacity: 0 !important;
     stroke: transparent !important;
   }
+  .task-priority {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+  .task-delete {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
 `
 document.head.appendChild(darkStyle)
 
 // Dark Mode toggle button
 const themeBtn = document.createElement('button')
 themeBtn.type = 'button'
-themeBtn.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:14px;margin-left:auto;'
+themeBtn.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:14px;'
 
 function applyTheme(isDark) {
   document.body.classList.toggle('dark-mode', isDark)
   themeBtn.textContent = isDark ? '☀️' : '🌙'
+  themeBtn.style.background = isDark ? '#334155' : '#ffffff'
+  themeBtn.style.borderColor = isDark ? '#475569' : '#cbd5e1'
+  themeBtn.style.color = isDark ? '#f8fafc' : '#334155'
   localStorage.setItem(themeKey, isDark ? 'dark' : 'light')
+  if (typeof updateFilterStyles === 'function') updateFilterStyles()
 }
 
 themeBtn.addEventListener('click', () => {
@@ -94,7 +105,7 @@ themeBtn.addEventListener('click', () => {
 // Priority selector banayein
 const prioritySelect = document.createElement('select')
 prioritySelect.setAttribute('aria-label', 'Task priority')
-prioritySelect.style.cssText = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;margin:8px 0 0 0;box-sizing:border-box;background:#fff;color:#334155;cursor:pointer;'
+prioritySelect.style.cssText = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;margin-top:8px;box-sizing:border-box;'
 prioritySelect.innerHTML = `
   <option value="low">🟢 Low Priority</option>
   <option value="medium" selected>🟡 Medium Priority</option>
@@ -106,7 +117,7 @@ const searchInput = document.createElement('input')
 searchInput.type = 'text'
 searchInput.placeholder = 'Search tasks...'
 searchInput.setAttribute('aria-label', 'Search tasks')
-searchInput.style.cssText = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;margin:10px 0 4px 0;box-sizing:border-box;'
+searchInput.style.cssText = 'width:100%;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;margin-top:8px;box-sizing:border-box;'
 searchInput.addEventListener('input', (e) => {
   searchQuery = e.target.value
   loadTasks()
@@ -114,7 +125,7 @@ searchInput.addEventListener('input', (e) => {
 
 // Filter + Theme bar banayein
 const filterBar = document.createElement('div')
-filterBar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0;'
+filterBar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap;'
 
 const filters = [
   { key: 'all', label: 'All' },
@@ -128,7 +139,7 @@ filters.forEach((f) => {
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.textContent = f.label
-  btn.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#334155;'
+  btn.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;'
   btn.addEventListener('click', () => {
     currentFilter = f.key
     updateFilterStyles()
@@ -138,6 +149,7 @@ filters.forEach((f) => {
   filterBar.appendChild(btn)
 })
 
+themeBtn.style.marginLeft = 'auto'
 filterBar.appendChild(themeBtn)
 
 if (list && list.parentNode) {
@@ -147,21 +159,24 @@ if (list && list.parentNode) {
 }
 
 function updateFilterStyles() {
+  const isDark = document.body.classList.contains('dark-mode')
   filters.forEach((f) => {
     const btn = filterButtons[f.key]
+    if (!btn) return
     if (f.key === currentFilter) {
-      btn.style.background = '#0284c7'
-      btn.style.color = '#ffffff'
-      btn.style.borderColor = '#0284c7'
+      btn.style.setProperty('background', '#0284c7', 'important')
+      btn.style.setProperty('color', '#ffffff', 'important')
+      btn.style.setProperty('border-color', '#0284c7', 'important')
     } else {
-      btn.style.background = '#ffffff'
-      btn.style.color = '#334155'
-      btn.style.borderColor = '#cbd5e1'
+      btn.style.setProperty('background', isDark ? '#334155' : '#ffffff', 'important')
+      btn.style.setProperty('color', isDark ? '#f8fafc' : '#334155', 'important')
+      btn.style.setProperty('border-color', isDark ? '#475569' : '#cbd5e1', 'important')
     }
   })
 }
 
 function setStatus(message, isError = false) {
+  if (!statusEl) return
   statusEl.textContent = message
   statusEl.classList.toggle('error', isError)
 }
@@ -187,6 +202,7 @@ function getPriorityStyle(priority) {
 }
 
 function render(tasks) {
+  if (!list) return
   list.innerHTML = ''
 
   const visibleTasks = tasks.filter((task) => {
@@ -207,8 +223,11 @@ function render(tasks) {
     checkbox.type = 'button'
     checkbox.className = 'task-check'
     checkbox.setAttribute('aria-label', task.completed ? 'Mark as incomplete' : 'Mark as complete')
-    checkbox.innerHTML =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    checkbox.innerHTML = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `
 
     const title = document.createElement('span')
     title.className = 'task-title'
@@ -220,23 +239,34 @@ function render(tasks) {
     badge.title = 'Click to change priority'
     const pStyle = getPriorityStyle(task.priority || 'medium')
     badge.textContent = pStyle.label
-    badge.style.cssText = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer;margin-left:auto;user-select:none;flex-shrink:0;'
+    badge.style.cssText = 'display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;margin-left:auto;line-height:1.2;'
     badge.style.setProperty('background-color', pStyle.bg, 'important')
     badge.style.setProperty('color', '#ffffff', 'important')
+    badge.style.setProperty('opacity', '1', 'important')
 
     const edit = document.createElement('button')
     edit.type = 'button'
     edit.className = 'task-edit'
     edit.setAttribute('aria-label', 'Edit task')
     edit.textContent = '✏️'
-    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:6px;'
+    edit.style.cssText = 'background:none;border:none;cursor:pointer;font-size:16px;padding:4px;margin-left:4px;'
 
     const del = document.createElement('button')
     del.type = 'button'
     del.className = 'task-delete'
     del.setAttribute('aria-label', 'Delete task')
-    del.innerHTML =
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+    del.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    `
+    del.style.cssText = 'background:none;border:none;cursor:pointer;padding:4px;margin-left:4px;'
+    del.style.setProperty('color', '#ef4444', 'important')
+    del.style.setProperty('opacity', '1', 'important')
+    del.style.setProperty('visibility', 'visible', 'important')
+    const delSvg = del.querySelector('svg')
+    if (delSvg) delSvg.style.setProperty('stroke', '#ef4444', 'important')
 
     li.append(checkbox, title, badge, edit, del)
     list.appendChild(li)
@@ -295,6 +325,7 @@ form.addEventListener('submit', (e) => {
 list.addEventListener('click', (e) => {
   const li = e.target.closest('.task-item')
   if (!li) return
+
   const id = li.dataset.id
 
   if (e.target.closest('.task-delete')) {
